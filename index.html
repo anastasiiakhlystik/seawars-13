@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тринадцатый удар</title>
+<style>
+body{margin:0;background:#050403;color:#dabd92;font:16px/1.35 Tahoma,Verdana,sans-serif}
+main{max-width:480px;min-height:100vh;margin:auto;background:#0c0a06;padding-bottom:20px}
+h1{margin:0;padding:5px;text-align:center;font-size:18px;color:#fff;background:linear-gradient(#300909,#160303)}
+h2{margin:0 0 8px;font-size:16px;color:#4bab55}
+section{padding:12px 9px;border-bottom:1px solid #2a2316}
+b{color:#fff}
+.bar{height:17px;margin-top:6px;background:#3a332c}
+.bar div{height:100%;background:#4d7f88;transition:width .4s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px}
+button{min-height:44px;padding:6px 12px;font:700 15px Tahoma,Verdana,sans-serif;color:#fff;background:linear-gradient(#7d1414,#4a0b0b);border:1px solid #a5682f;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.wide{width:100%;margin-top:8px}
+input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;font:16px Tahoma,Verdana,sans-serif;color:#fff;background:#14100a;border:1px solid #a5682f}
+.dim{color:#b79b6f}
+#log div{margin-bottom:5px}
+.ghost main{background:#06130f;color:#a9d8c4}
+.ghost h1{background:#0b3a2e}
+</style>
+</head>
+<body>
+<main>
+<h1>Тринадцатый удар</h1>
+<section>
+  <div id="status"></div>
+  <div class="bar"><div id="fog"></div></div>
+</section>
+<section id="game"></section>
+<section><h2>Шёпот и чат:</h2><div id="log" aria-live="polite"></div></section>
+</main>
+<script>
+// Настройки, которые удобно менять при тестах
+const CFG = { firstDay: 25, lastDay: 31, marksPerNight: 3, candles: 3, soulsToWin: 10, botDelay: 500 };
+const SPELL = ['туман', 'рассейся', 'море', 'отпусти', 'наших', 'братьев'];
+const YOU = 'Вы';
+const NAMES = [YOU, 'Рыжая Мэг', 'Старый Бен', 'Кривой Джо', 'Черная Анна', 'Юнга Тим', 'Боцман Грог', 'Седой Билл'];
+
+const $ = (id) => document.getElementById(id);
+let s;
+
+function el(tag, text, props = {}) {
+  return Object.assign(document.createElement(tag), { textContent: text }, props);
+}
+function say(text) { $('log').prepend(el('div', text)); }
+
+function start() {
+  document.body.className = '';
+  $('log').textContent = '';
+  s = { day: CFG.firstDay, souls: 0, candles: CFG.candles, marked: new Set(), busy: new Set(), end: null };
+  night();
+}
+
+// Голландец метит случайных игроков и шепчет одно слово заклятия
+function night() {
+  const free = NAMES.filter((n) => !s.marked.has(n)).sort(() => Math.random() - 0.5);
+  // В первую ночь метка всегда у вас, чтобы сразу проверить обе роли
+  if (s.day === CFG.firstDay) free.sort((a, b) => (b === YOU) - (a === YOU));
+  free.slice(0, CFG.marksPerNight).forEach((n) => s.marked.add(n));
+  s.candles = CFG.candles;
+  const i = s.day - CFG.firstDay;
+  if (SPELL[i]) say(`${NAMES[i]}: я слышу слово №${i + 1}: «${SPELL[i]}»`);
+  draw();
+}
+
+// Три свечи снимают метку: одна от вас, остальные зажигают боты
+function ritual(name) {
+  if (name !== YOU) s.candles--;
+  s.busy.add(name);
+  draw();
+  const run = s;
+  setTimeout(() => {
+    if (s !== run || s.end) return;
+    s.busy.delete(name);
+    s.marked.delete(name);
+    s.souls++;
+    say(name === YOU ? 'Три капитана сняли с вас метку. Душа спасена!' : `${name}: спасибо, метка сгорела! Душа спасена.`);
+    draw();
+  }, CFG.botDelay * 2);
+}
+
+function finish(text) {
+  const words = text.toLowerCase().match(/[а-яё]+/g) || [];
+  const spellOk = words.join(' ') === SPELL.join(' ');
+  s.end = spellOk && s.souls >= CFG.soulsToWin ? 'win' : 'lose';
+  s.why = !spellOk ? 'Заклятие прозвучало неверно.' : `Не хватило душ: ${s.souls} из ${CFG.soulsToWin}.`;
+  if (s.end === 'lose') document.body.className = 'ghost';
+  draw();
+}
+
+function draw() {
+  const fog = s.end ? (s.end === 'win' ? 0 : 100) : Math.round(s.marked.size / NAMES.length * 100);
+  $('status').textContent = `${s.day} декабря. Души: ${s.souls} из ${CFG.soulsToWin}. Туман: ${fog}%`;
+  $('fog').style.width = fog + '%';
+  const g = $('game');
+  g.textContent = '';
+
+  if (s.end) {
+    g.append(el('h2', s.end === 'win' ? 'Туман рассеялся!' : 'Порт стал призрачным...'));
+    g.append(el('div', s.end === 'win'
+      ? 'Голландец свободен от проклятия. Всем трофей «Услышавший тринадцатый удар».'
+      : s.why + ' На сутки в море выходят редкие призраки.'));
+    g.append(el('button', 'Сыграть ещё раз', { className: 'wide', onclick: start }));
+    return;
+  }
+
+  if (s.day === CFG.lastDay) {
+    g.append(el('h2', '23:50. Голландец у причала!'));
+    const form = el('form', '');
+    const label = el('label', 'Соберите заклятие из шести слов:');
+    const input = el('input', '', { id: 'spell', autocomplete: 'off' });
+    label.htmlFor = 'spell';
+    form.append(label, input, el('button', 'Произнести заклятие', { className: 'wide' }));
+    form.onsubmit = (e) => { e.preventDefault(); finish(input.value); };
+    g.append(form);
+    return;
+  }
+
+  g.append(el('h2', `Чёрная метка (ваших свечей: ${s.candles})`));
+  if (!s.marked.size) g.append(el('div', 'Этой ночью все спасены.'));
+  s.marked.forEach((name) => {
+    const row = el('div', '', { className: 'row' });
+    const mine = name === YOU, busy = s.busy.has(name);
+    row.append(el('span', mine ? '☠ Вы: +15% к добыче' : '☠ ' + name));
+    row.append(el('button', busy ? 'Свечи горят...' : mine ? 'Позвать на помощь' : 'Зажечь свечу',
+      { disabled: busy || (!mine && !s.candles), onclick: () => ritual(name) }));
+    g.append(row);
+  });
+  g.append(el('div', 'Свою метку снять нельзя, это могут только другие. Оставить её выгодно, но туман густеет.', { className: 'dim' }));
+  g.append(el('button', 'Дождаться следующей ночи',
+    { className: 'wide', disabled: s.busy.size > 0, onclick: () => { s.day++; s.day < CFG.lastDay ? night() : draw(); } }));
+}
+
+start();
+</script>
+</body>
+</html>
