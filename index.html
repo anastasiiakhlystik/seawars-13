@@ -39,7 +39,7 @@ input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;font:16px Tah
 const CFG = { firstDay: 25, lastDay: 31, marksPerNight: 3, candles: 3, soulsToWin: 10, botDelay: 500 };
 const SPELL = ['туман', 'рассейся', 'море', 'отпусти', 'наших', 'братьев'];
 const YOU = 'Вы';
-const NAMES = [YOU, 'Рыжая Мэг', 'Старый Бен', 'Кривой Джо', 'Черная Анна', 'Юнга Тим', 'Боцман Грог', 'Седой Билл'];
+const NAMES = [YOU, 'Рыжая Мэг', 'Старый Бен', 'Кривой Джо', 'Чёрная Анна', 'Юнга Тим', 'Боцман Грог', 'Седой Билл'];
 
 const $ = (id) => document.getElementById(id);
 let s;
@@ -64,7 +64,7 @@ function night() {
   free.slice(0, CFG.marksPerNight).forEach((n) => s.marked.add(n));
   s.candles = CFG.candles;
   const i = s.day - CFG.firstDay;
-  if (SPELL[i]) say(`${NAMES[i]}: я слышу слово №${i + 1}: «${SPELL[i]}»`);
+  if (SPELL[i]) say(NAMES[i] === YOU ? `Вы слышите в тумане слово №${i + 1}: «${SPELL[i]}»` : `${NAMES[i]}: я слышу слово №${i + 1}: «${SPELL[i]}»`);
   draw();
 }
 
@@ -95,7 +95,7 @@ function finish(text) {
 
 function draw() {
   const fog = s.end ? (s.end === 'win' ? 0 : 100) : Math.round(s.marked.size / NAMES.length * 100);
-  $('status').textContent = `${s.day} декабря. Души: ${s.souls} из ${CFG.soulsToWin}. Туман: ${fog}%`;
+  $('status').textContent = `${s.day} декабря. Души: ${s.souls} (нужно ${CFG.soulsToWin}). Туман: ${fog}%`;
   $('fog').style.width = fog + '%';
   const g = $('game');
   g.textContent = '';
