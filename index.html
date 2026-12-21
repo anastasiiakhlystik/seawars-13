@@ -421,7 +421,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 function burst(x, y, n, speed, colors, grav = 260, size = 2.6) {
-  if (calm) return;
+  if (calm || (!x && !y)) return; // (0, 0) означає, що розділ уже сховано
   for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = speed * (.3 + Math.random() * .7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: grav, life: .5 + Math.random() * .7, c: pick(colors), r: size * (.5 + Math.random() * .7) }); }
 }
 function fireworks(id, n = 9) {
