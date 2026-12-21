@@ -3,140 +3,729 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тринадцатый удар</title>
+<title>Похищенный Новый год</title>
+<meta name="description" content="Новогодняя активность для SeaWars: нарядите ёлку всем портом и отбейте праздник у Капитана Скряги.">
+<meta name="theme-color" content="#160303">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='14' r='8.5' fill='%23d8362c'/%3E%3Cpath d='M3.7 12q8.300 5 16.600 0v4q-8.300 5-16.600 0z' fill='%23ffd24a'/%3E%3Cpath d='M10 3h4v4h-4z' fill='%23daac57'/%3E%3C/svg%3E">
 <style>
-body{margin:0;background:#050403;color:#dabd92;font:16px/1.35 Tahoma,Verdana,sans-serif}
-main{max-width:480px;min-height:100vh;margin:auto;background:#0c0a06;padding-bottom:20px}
+:root{--text:#dabd92;--dim:#b79b6f;--line:#2a2316;--green:#4bab55;--blue:#3aa5ff;--orange:#f0701a;--gold:#daac57;--lilac:#b9b4e0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#050403;color:var(--text);font:16px/1.35 Tahoma,Verdana,'Noto Sans',sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:480px;min-height:100vh;margin:auto;background:#0c0a06;padding-bottom:76px;overflow:hidden}
 h1{margin:0;padding:5px;text-align:center;font-size:18px;color:#fff;background:linear-gradient(#300909,#160303)}
-h2{margin:0 0 8px;font-size:16px;color:#4bab55}
-section{padding:12px 9px;border-bottom:1px solid #2a2316}
+h2{margin:0 0 8px;font-size:16px;color:var(--green)}
+p{margin:0}
 b{color:#fff}
-.bar{height:17px;margin-top:6px;background:#3a332c}
-.bar div{height:100%;background:#4d7f88;transition:width .4s}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px}
-button{min-height:44px;padding:6px 12px;font:700 15px Tahoma,Verdana,sans-serif;color:#fff;background:linear-gradient(#7d1414,#4a0b0b);border:1px solid #a5682f;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.wide{width:100%;margin-top:8px}
-input{box-sizing:border-box;width:100%;min-height:44px;padding:8px;font:16px Tahoma,Verdana,sans-serif;color:#fff;background:#14100a;border:1px solid #a5682f}
-.dim{color:#b79b6f}
-#log div{margin-bottom:5px}
-.ghost main{background:#06130f;color:#a9d8c4}
-.ghost h1{background:#0b3a2e}
+section{padding:12px 9px;border-bottom:1px solid var(--line)}
+button,select{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
+.lilac{color:var(--lilac)}.gold{color:var(--gold);font-weight:700}.green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.dim{color:var(--dim)}
+.ic{vertical-align:-4px;flex:none}
+.btn{min-height:44px;padding:8px 12px;font-weight:700;color:#fff;background:linear-gradient(#8a1717,#4a0b0b);border:1px solid #a5682f}
+.btn:hover:not(:disabled){background:linear-gradient(#a01d1d,#5c0f0f)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{color:#a3906f;background:#1b140c;border-color:#3d3020;cursor:default}
+.wide{width:100%;margin-top:10px}
+
+/* шапка, як у грі */
+.bars{padding:8px 6px 0;display:grid;gap:5px;font-size:11px;font-weight:700;line-height:15px;color:#fff}
+.bars div{padding-left:3px}
+.xp{background:linear-gradient(90deg,#b9540c 79%,#5b4a44 79%)}
+.life{background:#bb1515}
+.res{padding:6px 7px;display:flex;flex-wrap:wrap;gap:2px 14px;min-height:34px}
+.res span:last-child{margin-left:auto;color:var(--dim)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border:solid var(--line);border-width:1px 0}
+nav button{min-height:46px;background:none;border:0;color:var(--orange)}
+nav button+button{border-left:1px solid var(--line)}
+nav button[aria-current=page]{color:#fff;font-weight:700;background:linear-gradient(#33100c,#1a0806);box-shadow:inset 0 -3px var(--orange)}
+
+/* сцени */
+.scene{position:relative;overflow:hidden;line-height:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.scene>svg{display:block;width:100%;height:auto}
+.l .bulb{fill:#0d2717;stroke:#071a0f}
+.l .halo{fill:currentColor;opacity:0}
+.l.on .bulb{fill:currentColor;stroke:none}
+.l.on .halo{opacity:.15;animation:tw 2.4s var(--d) ease-in-out infinite}
+.win{fill:#2c2830;transition:fill .8s}.win.on{fill:#ffcb62}
+.top .ray{opacity:0;transition:opacity 1s}.top path{fill:#6a5630;transition:fill 1s}
+.top.on .ray{opacity:.5}.top.on path{fill:#ffd24a}
+.toy{position:absolute;width:42px;height:42px;padding:0;margin:-21px 0 0 -21px;display:grid;place-items:center;background:none;border:0;filter:drop-shadow(0 2px 2px #0009);animation:sway 3.6s ease-in-out infinite;transform-origin:50% 0}
+.toy.mine::before{content:"";position:absolute;inset:3px;border:2px dashed #ffd24a;border-radius:50%}
+.placing{cursor:crosshair}.placing .toy{pointer-events:none}
+.hint{position:absolute;inset:8px 8px auto;padding:8px;text-align:center;line-height:1.3;color:#1a120a;background:#f4ead2}
+.peek{position:absolute;width:24%;aspect-ratio:220/150;overflow:hidden;pointer-events:none}
+.peek.a{left:0;bottom:19.6%}.peek.b{right:1%;bottom:19%}.peek.c{left:54%;bottom:0}
+.peek button{display:block;width:100%;height:100%;padding:0;background:none;border:0;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,1.4,.5,1),visibility 0s .35s}
+.peek button svg{width:100%;height:100%}
+.peek.up button{transform:translateY(10%);visibility:visible;pointer-events:auto;transition-delay:0s}
+.owner{padding:9px;min-height:62px;background:#14100a;border-bottom:1px solid var(--line)}
+.wave{animation:wave 6s linear infinite}.wave.b{animation-duration:9s;animation-direction:reverse}
+#ship{animation:bob 5s ease-in-out infinite;transform-origin:240px 290px}
+#mastL{transform-origin:150px 226px;transition:transform 1.1s cubic-bezier(.5,0,.9,.6)}
+.p600 #mastL{transform:rotate(-40deg)}
+.ph{opacity:0;transition:opacity .6s}.p900 .ph900,.p600 .ph600,.p300 .ph300{opacity:1}
+.fire{animation:fire .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.say{position:absolute;top:5%;right:2%;max-width:47%;padding:7px 10px;font-size:14px;line-height:1.25;color:#1a120a;background:#f4ead2;border-radius:10px}
+.say::after{content:"";position:absolute;right:19%;bottom:-9px;border:solid transparent;border-width:10px 8px 0;border-top-color:#f4ead2}
+#sea.open{cursor:crosshair}
+#boat{transition:transform 2.6s ease-in-out;transform-origin:240px 150px}
+.away #boat{transform:translate(170px,-34px) scale(.3)}
+.rock{animation:bob 4s ease-in-out infinite;transform-origin:240px 160px}
+
+/* блоки */
+.two{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.big{font-size:23px}
+.bar{position:relative;height:19px;margin:7px 0;background:#4a3d38}
+.bar div{height:100%;background:linear-gradient(#e0781f,#a84a08);transition:width .7s}
+.bar.red div{background:linear-gradient(#d42222,#8f0e0e)}
+.bar i{position:absolute;top:0;bottom:0;width:2px;background:#0c0a06}
+.src{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:7px 0}
+.src+.src{border-top:1px solid #1b160d}
+.src .btn{min-width:126px;padding-inline:8px;font-size:15px}
+.src p{line-height:1.25}
+.rw+.rw{margin-top:8px}#member{margin-top:12px}
+.rw{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px;min-height:46px}
+.pickrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
+.opt{min-height:48px;padding:8px 10px;text-align:left;background:#14100a;border:1px solid #4a3a22}
+.pickrow .opt{padding:0;display:grid;place-items:center}
+.opt[aria-pressed=true]{background:#3a1410;border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.list{display:grid;gap:7px}
+select{width:100%;min-height:44px;margin-top:4px;padding:8px;background:#14100a;border:1px solid #a5682f}
+.card{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+#feed{display:grid;gap:4px;min-height:98px;align-content:start}
+.demo{margin:16px 9px 0;padding:12px;border:1px dashed #6b5a3c;border-bottom:1px dashed #6b5a3c;background:#100d08}
+.demo h2{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.grid2 .btn{font-weight:400;color:var(--text);background:#1b140c;border-color:#6b5a3c}
+.grid2 .btn:first-child{grid-column:1/-1;font-weight:700;color:#fff;background:linear-gradient(#8a1717,#4a0b0b);border-color:#a5682f}
+
+/* ефекти */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.fly{position:absolute;left:0;top:0;z-index:4;pointer-events:none;line-height:0}
+.shot{display:block;width:22px;height:22px;margin:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a8f98,#15171a 60%)}
+.num{font-weight:700;font-size:20px;line-height:1;color:#ffd24a;text-shadow:0 0 4px #000,0 1px 2px #000;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:14px;z-index:6;width:min(456px,calc(100% - 24px));padding:11px 14px;text-align:center;color:#fff;background:#241206;border:1px solid var(--gold);opacity:0;transform:translate(-50%,20px);transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes tw{50%{opacity:.5}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes wave{to{transform:translateX(120px)}}
+@keyframes bob{0%,100%{transform:rotate(-1deg)}50%{transform:translateY(4px) rotate(1.2deg)}}
+@keyframes fire{to{transform:scale(1.12,.86)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <main>
-<h1>Тринадцатый удар</h1>
+<h1>Похищенный Новый год</h1>
+<div class="bars" aria-hidden="true"><div class="xp">79.23%</div><div class="life">28500</div></div>
+<div class="res" id="res"></div>
+<nav aria-label="Разделы">
+<button data-a="go" data-v="tree">Ёлка</button><button data-a="go" data-v="roger">Роджер</button><button data-a="go" data-v="storm">Штурм</button>
+</nav>
+
+<div id="v-tree">
+<section id="intro"></section>
+<div class="scene" id="port"></div>
+<p class="owner" id="owner" aria-live="polite"></p>
 <section>
-  <div id="status"></div>
-  <div class="bar"><div id="fog"></div></div>
+<div class="two"><span>На ёлке: <b class="big" id="total"></b> из <span id="goal"></span></span><b id="pct"></b></div>
+<div class="bar"><div id="fill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+<div class="two"><span>Ваш вклад: <b id="mine"></b></span><span>В мешке: <b id="bag"></b></span></div>
+<button class="btn wide" id="hang" data-a="hang"></button>
+<div id="spent" hidden><p class="dim" style="margin-top:10px">Походы на сегодня закончились. Ещё можно поймать Скрягу и отправить подарок с Роджером.</p><button class="btn wide" data-a="next">Следующий день</button></div>
 </section>
-<section id="game"></section>
-<section><h2>Шёпот и чат:</h2><div id="log" aria-live="polite"></div></section>
+<section id="srcs"><h2>Где найти игрушки:</h2></section>
+<section><h2>Награды получают все участники:</h2><div id="rew"></div><p class="dim" id="member"></p></section>
+<section id="own"></section>
+<section><h2>Сейчас в порту:</h2><div id="feed"></div></section>
+</div>
+
+<div id="v-roger" hidden>
+<div class="scene" id="bay"></div>
+<section><p><b class="lilac">Тайный Роджер возит подарки между незнакомыми капитанами.</b> Он сам решает, кому достанется ваш. Имена дарителей откроются 31&nbsp;декабря.</p></section>
+<section id="inbox"></section>
+<section id="outbox"></section>
+<section id="past"></section>
+</div>
+
+<div id="v-storm" hidden>
+<div id="battle">
+<div class="scene" id="sea"></div>
+<section>
+<div class="two"><b class="lilac">Корабль Капитана Скряги</b><span><b class="big" id="hp"></b> из <span id="hpmax"></span></span></div>
+<div class="bar red"><div id="hpfill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+<p id="stormtxt"></p>
+<button class="btn wide" id="fire" data-a="fire"></button>
+<button class="btn wide" id="stormnext" data-a="next" hidden></button>
+</section>
+<section><h2>Корабль сдаётся:</h2><div id="phases" class="list"></div></section>
+</div>
+<div id="finale" hidden></div>
+</div>
+
+<section class="demo">
+<h2>Управление демо</h2>
+<p class="dim">Других капитанов изображают боты, числа и награды условные.</p>
+<div class="grid2" id="demo"></div>
+</section>
 </main>
+<div id="toast" role="status"></div>
+
 <script>
-// Настройки, которые удобно менять при тестах
-const CFG = { firstDay: 25, lastDay: 31, marksPerNight: 3, candles: 3, soulsToWin: 10, botDelay: 500 };
-const SPELL = ['туман', 'рассейся', 'море', 'отпусти', 'наших', 'братьев'];
-const YOU = 'Вы';
-const NAMES = [YOU, 'Рыжая Мэг', 'Старый Бен', 'Кривой Джо', 'Чёрная Анна', 'Юнга Тим', 'Боцман Грог', 'Седой Билл'];
+'use strict';
+/* ===== Налаштування: тут зручно міняти числа під ваш сервер ===== */
+const CFG = {
+  goal: 5400,            // скільки іграшок треба всьому серверу
+  start: 3412,           // скільки вже висить на початку демо
+  member: 10,            // мінімум іграшок, щоб стати учасником
+  night: [670, 760],     // скільки боти вішають за ніч
+  tries: { sea: 5, fish: 3, monster: 2, crab: 5 }, // спроб на день
+  gift: 5,               // іграшок за подарунок
+  bossHp: 1200,          // міцність корабля
+  shots: 5,              // залпів на день
+  trophy: 3              // залпів для трофея
+};
 
+/* ===== Стан ===== */
+const KEY = 'seawars-yolka-1';
+const fresh = () => ({ v: 1, day: 27, total: CFG.start, mine: 0, bag: 4, gold: 22735, candy: 67, chests: 12,
+  tries: { ...CFG.tries }, claimed: [], toy: null, sent: false, opened: [], hp: CFG.bossHp, shots: CFG.shots, fired: 0, won: false, trophy: false });
+let s = fresh();
+try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.v === 1) s = v; } catch (e) { /* сховище недоступне */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* не критично */ } };
+
+/* ===== Дрібні помічники ===== */
 const $ = (id) => document.getElementById(id);
-let s;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[rnd(0, a.length - 1)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pl = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 > 1 && n % 10 < 5 && (n % 100 < 11 || n % 100 > 14) ? 1 : 2];
+const TOYS = ['игрушку', 'игрушки', 'игрушек'], SHOTS = ['залп', 'залпа', 'залпов'], CANDY = ['леденец', 'леденца', 'леденцов'];
+const nToys = (n) => n + ' ' + pl(n, TOYS);
+const dayName = (d) => d < 32 ? d + ' декабря' : '1 января';
+const full = () => s.total >= CFG.goal;
+const treeDays = () => s.day < 30;
+const stormOpen = () => s.day >= 30 && !s.won;
+const nb = (t) => String(t).replace(/(\d) (?=[а-яё])/gi, '$1\u00a0'); // число не відривається від слова
+const setHtml = (el, h) => { h = nb(h); if (el._h !== h) { el._h = h; el.innerHTML = h; } }; // не перемальовує те саме, щоб не губити кліки
+const setText = (id, t) => { const e = $(id); t = nb(t); if (e.textContent !== t) e.textContent = t; };
 
-function el(tag, text, props = {}) {
-  return Object.assign(document.createElement(tag), { textContent: text }, props);
-}
-function say(text) { $('log').prepend(el('div', text)); }
-
-function start() {
-  document.body.className = '';
-  $('log').textContent = '';
-  s = { day: CFG.firstDay, souls: 0, candles: CFG.candles, marked: new Set(), busy: new Set(), end: null };
-  night();
-}
-
-// Голландец метит случайных игроков и шепчет одно слово заклятия
-function night() {
-  const free = NAMES.filter((n) => !s.marked.has(n)).sort(() => Math.random() - 0.5);
-  // В первую ночь метка всегда у вас, чтобы сразу проверить обе роли
-  if (s.day === CFG.firstDay) free.sort((a, b) => (b === YOU) - (a === YOU));
-  free.slice(0, CFG.marksPerNight).forEach((n) => s.marked.add(n));
-  s.candles = CFG.candles;
-  const i = s.day - CFG.firstDay;
-  if (SPELL[i]) say(NAMES[i] === YOU ? `Вы слышите в тумане слово №${i + 1}: «${SPELL[i]}»` : `${NAMES[i]}: я слышу слово №${i + 1}: «${SPELL[i]}»`);
-  draw();
-}
-
-// Три свечи снимают метку: одна от вас, остальные зажигают боты
-function ritual(name) {
-  if (name !== YOU) s.candles--;
-  s.busy.add(name);
-  draw();
-  const run = s;
-  setTimeout(() => {
-    if (s !== run || s.end) return;
-    s.busy.delete(name);
-    s.marked.delete(name);
-    s.souls++;
-    say(name === YOU ? 'Три капитана сняли с вас метку. Душа спасена!' : `${name}: спасибо, метка сгорела! Душа спасена.`);
-    draw();
-  }, CFG.botDelay * 2);
+let toastTimer = 0;
+const waiting = [];
+function toast(text, later) {
+  if (later && toastTimer) { waiting.push(text); return; }
+  clearTimeout(toastTimer);
+  $('toast').textContent = nb(text);
+  $('toast').classList.add('on');
+  toastTimer = setTimeout(() => {
+    toastTimer = 0;
+    if (waiting.length) toast(waiting.shift()); else $('toast').classList.remove('on');
+  }, 3200);
 }
 
-function finish(text) {
-  const words = text.toLowerCase().match(/[а-яё]+/g) || [];
-  const spellOk = words.join(' ') === SPELL.join(' ');
-  s.end = spellOk && s.souls >= CFG.soulsToWin ? 'win' : 'lose';
-  s.why = !spellOk ? 'Заклятие прозвучало неверно.' : `Не хватило душ: ${s.souls} из ${CFG.soulsToWin}.`;
-  if (s.end === 'lose') document.body.className = 'ghost';
-  draw();
+/* ===== Іконки ===== */
+const ICON = {
+  gold: '<circle cx="12" cy="12" r="9.500" fill="#e2b04c"/><circle cx="12" cy="12" r="6.500" fill="none" stroke="#8a5a1c" stroke-width="1.6"/><path d="M9.500 9.500l5 5m0-5l-5 5" stroke="#8a5a1c" stroke-width="2"/>',
+  candy: '<path d="M8 21V9a5 5 0 0 1 10 0v2" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M8 21V9a5 5 0 0 1 10 0v2" stroke="#d8262c" stroke-width="5" stroke-dasharray="3 3.500" fill="none"/>',
+  ball: '<circle cx="12" cy="14" r="8.500" fill="#d8362c"/><path d="M3.700 12q8.300 5 16.600 0v4q-8.300 5-16.600 0z" fill="#ffd24a"/><path d="M10 3h4v4h-4z" fill="#daac57"/><circle cx="9" cy="9.500" r="1.700" fill="#ff9a8a"/>',
+  chest: '<path d="M3 11q0-6 5-6h8q5 0 5 6v9H3z" fill="#2f7a40"/><path d="M3 12h18" stroke="#daac57" stroke-width="2.200"/><path d="M10 9.500h4v6h-4z" fill="#ffd24a"/>',
+  clock: '<circle cx="12" cy="12" r="8.500" fill="none" stroke="#b79b6f" stroke-width="2"/><path d="M12 7v5l3.500 2" stroke="#b79b6f" stroke-width="2" fill="none"/>',
+  anchor: '<path d="M12 7v13M7 10.500h10M4 14q1 6 8 6.500 7-.5 8-6.500" stroke="#a9cdf0" stroke-width="2.800" fill="none" stroke-linecap="round"/><circle cx="12" cy="4.500" r="2.500" fill="none" stroke="#a9cdf0" stroke-width="2.200"/>',
+  skull: '<path d="M12 2.500a8.500 8.500 0 0 0-8.500 8.500q0 4 3.500 6v4h10v-4q3.500-2 3.500-6A8.500 8.500 0 0 0 12 2.500z" fill="#f4ead2"/><circle cx="8.700" cy="11" r="2.400" fill="#120c08"/><circle cx="15.300" cy="11" r="2.400" fill="#120c08"/><path d="M10 21v-3m4 3v-3" stroke="#120c08" stroke-width="1.500"/>',
+  fish: '<path d="M2 12q7-9 14 0-7 9-14 0z" fill="#ffb02e"/><path d="M14.500 12l7-5v10z" fill="#e2831c"/><circle cx="6.500" cy="10.800" r="1.300" fill="#1a120a"/>',
+  bell: '<path d="M12 2.500q6.500 1 6.500 8.500v4l2 3.500h-17l2-3.500v-4q0-7.500 6.500-8.500z" fill="#ffd24a"/><path d="M5.500 14.500h13" stroke="#b07a2c" stroke-width="1.500"/><circle cx="12" cy="20.500" r="2.300" fill="#b07a2c"/>',
+  star: '<path d="M12 1.500l3.200 7 7.300.8-5.500 5 1.600 7.400L12 18l-6.600 3.700L7 14.300l-5.500-5 7.300-.8z" fill="#8fe0ff"/>',
+  barrel: '<path d="M6 3h12q3.500 9 0 18H6Q2.500 12 6 3z" fill="#a86c38"/><path d="M4.700 8h14.600M4.700 16h14.600" stroke="#ffd24a" stroke-width="2"/>',
+  ship: '<path d="M2 15h20l-3.500 6h-13z" fill="#8a552c"/><path d="M11 2v13" stroke="#dabd92" stroke-width="1.800"/><path d="M12.500 3.500q7 3 6 9.500h-6zM9.500 5q-5 3-5 8h5z" fill="#f4ead2"/>',
+  kraken: '<path d="M4 11a8 8 0 0 1 16 0v5q0 4.500-2.500 4.500T15 17q0 4.500-3 4.500T9 17q0 3.500-2.500 3.500T4 16z" fill="#8a5ab4"/><circle cx="9" cy="10.500" r="2.300" fill="#fff"/><circle cx="15" cy="10.500" r="2.300" fill="#fff"/><circle cx="9.500" cy="11" r="1.100" fill="#120c08"/><circle cx="14.500" cy="11" r="1.100" fill="#120c08"/>',
+  crab: '<ellipse cx="12" cy="16" rx="7.500" ry="5.500" fill="#7f97c4"/><path d="M4 15Q0 11 2.500 7q2 1 2 3 1-2 3-2-.5 5-3.500 7zM20 15q4-4 1.500-8-2 1-2 3-1-2-3-2 .5 5 3.500 7z" fill="#93abd8"/><circle cx="9.500" cy="13" r="1.800" fill="#fff"/><circle cx="14.500" cy="13" r="1.800" fill="#fff"/><circle cx="9.800" cy="13.300" r=".9" fill="#120c08"/><circle cx="14.200" cy="13.300" r=".9" fill="#120c08"/><path d="M5.500 11Q7 4.500 12 4.500t6.500 6.500q-6.500-3-13 0z" fill="#2a1f1a"/><path d="M5.500 11q6.500-3 13 0" stroke="#daac57" stroke-width="1.300" fill="none"/>',
+  gift: '<path d="M4 10h16v11.500H4z" fill="#a32020"/><path d="M2.500 7h19v4.500h-19z" fill="#cc3030"/><path d="M10.300 7h3.400v14.500h-3.400z" fill="#ffd24a"/><path d="M12 7Q6 7.500 6.500 4T12 7q0-6.500 5.500-3T12 7z" fill="none" stroke="#ffd24a" stroke-width="2"/>',
+  trophy: '<path d="M6 3h12v6q0 6-6 6T6 9z" fill="#e2b04c"/><path d="M6 5H2.500q0 6 5 6M18 5h3.500q0 6-5 6" stroke="#e2b04c" stroke-width="2" fill="none"/><path d="M10.500 15h3v3h3v3.500h-9V18h3z" fill="#b07a2c"/><path d="M12 4.800l1.200 2.500 2.700.3-2 1.800.6 2.700-2.500-1.400-2.500 1.400.6-2.700-2-1.800 2.700-.3z" fill="#8a1717"/>'
+};
+const ic = (n, z = 20) => `<svg class="ic" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ===== Капітан Скнара ===== */
+function crabArt(mood) {
+  const claw = '<path d="M62 100Q32 96 27 66" stroke="#6b82ad" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M27 74Q-4 66 5 30q13 6 17 21 5-18 21-21 9 32-16 44z" fill="#86a0d0"/><path d="M9 40q3 18 14 26" stroke="#a9bfe6" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const brow = { angry: 'M79 43l24 9M141 43l-24 9', ouch: 'M80 48l19-9M140 48l-19-9', happy: 'M82 41q10-7 19 0M119 41q10-7 19 0' }[mood];
+  const mouth = { angry: '<path d="M90 95q20-14 40 0" stroke="#26334d" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    ouch: '<ellipse cx="110" cy="92" rx="10" ry="8" fill="#26334d"/>',
+    happy: '<path d="M80 80q30 34 60 0-30 10-60 0z" fill="#26334d"/><path d="M99 86h9v7h-9z" fill="#ffd24a"/>' }[mood];
+  const look = mood === 'happy' ? 0 : 2;
+  const hat = mood === 'happy'
+    ? '<path d="M78 44L113-18l29 60q-32-10-64 2z" fill="#d8362c" stroke="#0b1d2c" stroke-width="3" stroke-linejoin="round"/><path d="M89 24l43-7 6 13-56 9zM102 1l22-4 6 12-34 6z" fill="#ffd24a"/><circle cx="113" cy="-17" r="9" fill="#f4ead2"/>'
+    : '<path d="M150 30q16-30 38-26-2 22-34 32z" fill="#c42f35"/><path d="M54 44Q62 6 110 8q48-2 56 36-56-20-112 0z" fill="#241a16"/><path d="M54 44q56-20 112 0" stroke="#e2b04c" stroke-width="4" fill="none"/><path d="M101 14l18 12M119 14l-18 12" stroke="#f4ead2" stroke-width="4" stroke-linecap="round"/>';
+  return `<g stroke="#4a5d82" stroke-width="9" stroke-linecap="round" fill="none"><path d="M64 112q-20 4-30 22M72 124q-14 6-20 20M156 112q20 4 30 22M148 124q14 6 20 20"/></g>
+${claw}<g transform="matrix(-1 0 0 1 220 0)">${claw}</g>
+<ellipse cx="110" cy="104" rx="57" ry="40" fill="#6b82ad"/><path d="M62 88q12-18 34-22" stroke="#93abd8" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="146" cy="88" r="4" fill="#566a92"/><circle cx="154" cy="98" r="3" fill="#566a92"/><circle cx="139" cy="78" r="2.500" fill="#566a92"/>
+<path d="M54 108q56 20 112 0-2 37-56 37t-56-37z" fill="#7a2032"/><path d="M110 118v27" stroke="#4f1220" stroke-width="3"/><path d="M92 114l18 14 18-14" fill="#f4ead2"/><circle cx="103" cy="134" r="3" fill="#e2b04c"/><circle cx="117" cy="134" r="3" fill="#e2b04c"/>
+<path d="M95 78V60M125 78V60" stroke="#6b82ad" stroke-width="8"/>
+<circle cx="93" cy="58" r="13" fill="#fbf4e2"/><circle cx="127" cy="58" r="13" fill="#fbf4e2"/><circle cx="${95 + look}" cy="60" r="5.500" fill="#120c08"/><circle cx="${125 - look}" cy="60" r="5.500" fill="#120c08"/><circle cx="${97 + look}" cy="58" r="1.800" fill="#fff"/><circle cx="${127 - look}" cy="58" r="1.800" fill="#fff"/>
+${hat}<path d="${brow}" stroke="#26334d" stroke-width="6" fill="none" stroke-linecap="round"/>${mouth}`;
 }
+const crab = (mood) => `<svg viewBox="0 0 220 150" aria-hidden="true">${crabArt(mood)}</svg>`;
+
+/* ===== Ялинка ===== */
+let seed = 7;
+const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; // однаковий малюнок щоразу
+const BULBS = ['#ffd24a', '#ff5f4a', '#4fb6ff', '#7ee08a', '#ff9ad5'];
+const ROWS = [[334, 104, 10], [304, 78, 8], [268, 78, 8], [236, 56, 6], [200, 56, 6], [170, 36, 4], [132, 28, 3]];
+const LIGHTS = [];
+ROWS.forEach(([y, w, n], r) => {
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n; LIGHTS.push([240 - w + 2 * w * t, y + (r % 2 ? 1 : -1) * (t - .5) * 14 + 48 * t * (1 - t)]); }
+});
+const halo = (x, y, r) => [1, .74, .5].map((k) => `<circle class="halo" cx="${x}" cy="${y}" r="${r * k}"/>`).join('');
+const starPath = (x, y, a, b) => 'M' + Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? b : a, g = Math.PI * (i / 5 - .5); return (x + r * Math.cos(g)).toFixed(1) + ' ' + (y + r * Math.sin(g)).toFixed(1); }).join('L') + 'Z';
+
+function treeArt(lit) {
+  let o = '<path d="M228 340h24v44h-24z" fill="#3d2513"/><path d="M202 376h76l-9 40h-58z" fill="#7a4a26"/><path d="M205 386h70M209 404h62" stroke="#daac57" stroke-width="4"/>';
+  [[205, 356, 132, 7, '#114427', '#1f6b3f'], [155, 288, 106, 6, '#15522f', '#26794a'], [108, 220, 80, 5, '#196038', '#2e8a55'], [66, 156, 54, 4, '#1d6e41', '#379a62']].forEach(([a, b, w, n, dark, light]) => {
+    const h = b - a, st = 2 * w / n;
+    let edge = '';
+    for (let i = 0; i < n; i++) { const x = 240 + w - st * i; edge += `Q${x - st / 2} ${b + 15} ${x - st} ${b - (i < n - 1 ? 3 : 0)}`; }
+    o += `<path d="M240 ${a}Q${240 + w * .45} ${a + h * .55} ${240 + w} ${b}${edge}Q${240 - w * .45} ${a + h * .55} 240 ${a}Z" fill="${dark}"/>`;
+    o += `<path d="M240 ${a}Q${240 + w * .45} ${a + h * .55} ${240 + w} ${b}L${240 + w * .5} ${b + 2}Q${240 + w * .32} ${a + h * .6} 240 ${a}Z" fill="#06180e" opacity=".3"/>`;
+    let needles = '';
+    for (let i = 0; i < w / 3; i++) { const t = .2 + .72 * R(), x = 240 + (R() * 2 - 1) * w * t * .82; needles += `M${x.toFixed(1)} ${(a + h * t).toFixed(1)}l${((x - 240) / w * 9).toFixed(1)} 8`; }
+    o += `<path d="${needles}" stroke="${light}" stroke-width="2.200" stroke-linecap="round" opacity=".75"/>`;
+    o += `<path d="M${240 + w} ${b}${edge}" stroke="#e6eef7" stroke-width="5" stroke-linecap="round" stroke-dasharray="${st * .62} ${st * .5}" fill="none"/>`;
+  });
+  o += ROWS.map(([y, w], r) => { const k = r % 2 ? 7 : -7; return `<path d="M${240 - w - 4} ${y - k}Q240 ${y + 24} ${240 + w + 4} ${y + k}" stroke="#08200f" stroke-width="2" fill="none"/>`; }).join('');
+  o += LIGHTS.map(([x, y], i) => `<g class="l${lit ? ' on' : ''}" style="color:${BULBS[i % 5]};--d:${-(i * 37 % 24) / 10}s">${halo(x, y, 15)}<circle class="bulb" cx="${x}" cy="${y}" r="4.800"/></g>`).join('');
+  return o + `<g class="top${lit ? ' on' : ''}"><g class="ray" fill="#ffd24a"><circle cx="240" cy="58" r="52" opacity=".3"/><circle cx="240" cy="58" r="39" opacity=".45"/><circle cx="240" cy="58" r="28" opacity=".7"/></g><path d="${starPath(240, 58, 21, 9)}"/></g>`;
+}
+
+const stars = (n, w, h) => Array.from({ length: n }, () => `<circle cx="${(R() * w).toFixed(0)}" cy="${(R() * h).toFixed(0)}" r="${(.7 + R() * 1.1).toFixed(1)}"/>`).join('');
+const wavePath = (y, a, floor) => `M-240 ${y}q30 ${-a} 60 0` + 't60 0'.repeat(13) + `V${floor}H-240Z`;
+const house = (x, y, w, roof, wall) => `<path d="M${x + w * .66} ${y - roof * .9}h11v${roof}h-11z" fill="#3a2b2b"/><path d="M${x} ${y}h${w}V384h${-w}z" fill="${wall}"/><path d="M${x - 9} ${y + 4}L${x + w / 2} ${y - roof}L${x + w + 9} ${y + 4}Z" fill="#e6eef7"/><path d="M${x + 2} ${y + 6}L${x + w / 2} ${y - roof + 17}L${x + w - 2} ${y + 6}Z" fill="#43302f"/>`;
+const WINS = [[8, 246], [406, 274], [74, 284], [462, 240], [36, 246], [380, 274], [36, 290], [434, 240], [96, 284], [8, 290], [462, 284], [380, 316], [8, 332], [434, 284], [74, 322], [434, 328]];
+
+$('port').innerHTML = `<svg viewBox="0 0 480 440" role="img" aria-label="Ночной порт в снегу, посередине большая ёлка">
+<path d="M0 0h480v440H0z" fill="#0a1628"/><path d="M0 170q120-36 240-10t240-14v294H0z" fill="#10243c"/><path d="M0 246q130-26 250-8t230-10v212H0z" fill="#17324f"/>
+<g fill="#fff">${stars(38, 480, 200)}</g><circle cx="404" cy="62" r="29" fill="#f3e6bd"/><g fill="#dccb98"><circle cx="394" cy="54" r="6"/><circle cx="413" cy="70" r="8"/><circle cx="410" cy="48" r="3"/></g>
+<path d="M0 300h480v80H0z" fill="#0d2a45"/><path d="M130 316h40m140 10h46m-190 16h30m130 14h40" stroke="#2f5a80" stroke-width="2"/>
+<path d="M128 302h52l-9 13h-35zM154 302v-44M142 302v-30M168 302v-32" fill="#081522" stroke="#081522" stroke-width="3"/><path d="M156 262q14 8 13 24h-13zM144 274q-8 6-8 18h8z" fill="#0f2236"/>
+${house(62, 266, 58, 36, '#2b2026')}${house(-8, 226, 74, 48, '#241c22')}${house(366, 256, 62, 38, '#2b2026')}${house(422, 220, 74, 50, '#241c22')}
+<g>${WINS.map(([x, y]) => `<path class="win" d="M${x} ${y}h15v19h-15z"/>`).join('')}</g>
+<path d="M0 384h480v56H0z" fill="#4f3521"/><path d="M0 408h480M0 428h480M70 384v24M190 384v24M330 384v24M440 384v24M130 408v20M290 408v20M400 408v20" stroke="#2e1d10" stroke-width="3"/>
+<path d="M0 374q40-10 90-2t100-2 100 4 100-6 90 3v18q-40 8-80 0t-100 2-100-2-100 3-100-3z" fill="#e6eef7"/>
+<g id="tree">${treeArt(false)}</g>
+<g><path d="M8 354h78v62H8z" fill="#96622f"/><path d="M12 358h70v54H12zM14 360l66 50M80 360l-66 50" stroke="#5e3a1a" stroke-width="6" fill="none"/><path d="M4 354q20-10 42-4t44 0v8q-14 6-26 0t-30 2-30-2z" fill="#e6eef7"/></g>
+<g><path d="M392 356q-8 30 0 60h52q8-30 0-60z" fill="#8a552c"/><path d="M388 372h60M388 400h60" stroke="#daac57" stroke-width="5"/><path d="M386 356q32-14 64 0v6q-16 7-32 1t-32 0z" fill="#e6eef7"/></g>
+</svg><div id="toys"></div><div class="peek a" id="peek"><button id="crab" data-a="catch" aria-label="Поймать Скрягу">${crab('angry')}</button></div><p class="hint" id="hint" hidden>Коснитесь ветки, на которую повесить игрушку</p>`;
+
+/* ===== Корабель Скнари ===== */
+const quadPoints = (p, n) => Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, u = 1 - t; return [u * u * p[0] + 2 * u * t * p[2] + t * t * p[4], u * u * p[1] + 2 * u * t * p[3] + t * t * p[5]]; });
+const ROPES = [[44, 166, 84, 128, 150, 60, 6], [150, 60, 186, 62, 228, 24, 4], [228, 24, 262, 66, 304, 58, 4], [304, 58, 350, 80, 408, 158, 5]];
+const boxes = (l) => l.map(([x, y, w, h, c, r]) => `<path d="M${x} ${y}h${w}v${h}h${-w}z" fill="${c}"/><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="${r}" stroke-width="3"/>`).join('');
+$('sea').innerHTML = `<svg viewBox="0 0 480 400" role="img" aria-label="Корабль Капитана Скряги с крадеными гирляндами и подарками">
+<path d="M0 0h480v400H0z" fill="#150e20"/><path d="M0 150q120-40 240-16t240-18v160H0z" fill="#2a1a30"/><path d="M0 214q140-22 260-6t220-8v80H0z" fill="#4a2536"/>
+<g fill="#fff">${stars(34, 480, 170)}</g><circle cx="74" cy="66" r="28" fill="#f3e6bd"/><path d="M20 84q30-14 60-4t70-4v14q-40 10-70 2t-60 4z" fill="#2a1a30"/>
+<path class="wave b" d="${wavePath(262, 12, 400)}" fill="#1a3d5c"/>
+<g id="shake"><g id="ship">
+<path d="M94 210L40 168" stroke="#6b4524" stroke-width="8" stroke-linecap="round"/>
+<g id="mastL"><path d="M150 232V58" stroke="#6b4524" stroke-width="8"/><path d="M110 78h78q13 44-2 92h-74q14-46-2-92z" fill="#7d2238"/><path d="M134 78q13 46 0 92M162 78q13 46 0 92" stroke="#5e1628" stroke-width="7" fill="none"/></g>
+<path d="M228 232V22M304 232V56" stroke="#6b4524" stroke-width="9"/>
+<path d="M268 74h72q13 44-2 92h-68q13-46-2-92z" fill="#7d2238"/><path d="M292 74q13 46 0 92M316 74q13 46 0 92" stroke="#5e1628" stroke-width="7" fill="none"/>
+<path d="M178 42h102q17 58-2 122h-98q17-62-2-122z" fill="#8f2a42"/><path d="M204 42q15 62 0 122M256 42q15 62 0 122" stroke="#6d1a2e" stroke-width="8" fill="none"/>
+<g fill="#f4ead2"><ellipse cx="231" cy="108" rx="21" ry="15"/><path d="M212 102q-18-6-12-26 8 3 9 11 3-9 11-9 3 15-8 24zM250 102q18-6 12-26-8 3-9 11-3-9-11-9-3 15 8 24z"/></g><circle cx="224" cy="105" r="4" fill="#5e1628"/><circle cx="238" cy="105" r="4" fill="#5e1628"/>
+<path d="M228 24q22-8 40 2-18 10-40 6z" fill="#120c16"/>
+${boxes([[176, 200, 30, 28, '#2c7a43', '#ffd24a'], [204, 190, 34, 38, '#b3262c', '#f4ead2'], [236, 204, 26, 24, '#2c6fa8', '#ffd24a'], [212, 172, 20, 18, '#8a5ab4', '#ffd24a']])}
+<path d="${ROPES.map((p) => `M${p[0]} ${p[1]}Q${p[2]} ${p[3]} ${p[4]} ${p[5]}`).join('')}" stroke="#2a1a10" stroke-width="2" fill="none"/>
+${ROPES.flatMap((p) => quadPoints(p, p[6])).map(([x, y], i) => `<g class="l on" style="color:${BULBS[i % 5]};--d:${-i * 3 % 24 / 10}s">${halo(x, y, 14)}<circle class="bulb" cx="${x}" cy="${y}" r="4.500"/></g>`).join('')}
+<svg x="312" y="82" width="116" height="79" viewBox="0 0 220 150" id="cap">${crabArt('angry')}</svg>
+<path d="M340 228l6-72 72-6-10 80z" fill="#6b4020"/><path d="M344 158l76-8 1 9-78 8z" fill="#daac57"/><g fill="#ffcb62"><path d="M354 180h14v18h-14zM374 178h14v18h-14zM394 176h13v18h-13z"/></g>
+<path d="M82 204q22 24 80 24h180q40 0 72-24l-14 52q-10 40-44 48H140q-32-10-42-48z" fill="#5a341a"/><path d="M82 204q22 24 80 24h180q40 0 72-24l-4 14q-28 24-68 24H160q-54 0-74-24z" fill="#8a552c"/><path d="M96 258q30 12 64 12h180q34 0 62-14" stroke="#3a200e" stroke-width="3" fill="none"/>
+<g fill="#120c08" stroke="#daac57" stroke-width="2.500"><path d="M138 246h20v15h-20zM184 248h20v15h-20zM230 248h20v15h-20zM276 248h20v15h-20zM322 246h20v15h-20z"/></g>
+<g class="ph ph300"><path d="M170 240l14 3 8-8 11 6 15-6 3 12 12 7-9 9 5 12-15 2-8 9-12-9-15 5-2-14-11-9 9-8z" fill="#0c0705"/><path d="M172 253l22 5M222 266l-20-5M196 238l4 14" stroke="#a0672f" stroke-width="5" stroke-linecap="round"/></g>
+<g class="ph ph600"><path class="fire" d="M150 232q-20-18-6-40 4 12 10 12-2-20 14-32 0 18 10 26 8 16-6 34z" fill="#f0701a"/><path class="fire" d="M154 232q-8-10 2-22 4 8 10 2 8 10 0 20z" fill="#ffd24a"/></g>
+</g></g>
+<path class="wave" d="${wavePath(290, 14, 400)}" fill="#14344f"/>
+<g class="ph ph900"><g class="rock">${[[70, 306], [402, 312]].map(([x, y]) => `<path d="M${x - 20} ${y - 12}q-5 12 0 24h40q5-12 0-24z" fill="#a86c38"/><path d="M${x - 10} ${y - 12}v24M${x + 10} ${y - 12}v24" stroke="#ffd24a" stroke-width="4"/>`).join('')}</g></g>
+<g class="ph ph300"><g class="rock">${boxes([[168, 304, 24, 20, '#b3262c', '#f4ead2'], [206, 312, 20, 17, '#2c7a43', '#ffd24a'], [286, 306, 24, 20, '#2c6fa8', '#ffd24a']])}</g></g>
+<path class="wave b" d="${wavePath(326, 12, 400)}" fill="#0e2438"/>
+<path d="M0 374h480v26H0z" fill="#4a2f1b"/><path d="M0 374h480" stroke="#7a4f2c" stroke-width="7"/>
+<g id="cannon"><path d="M206 400l12-62q22-12 44 0l12 62z" fill="#2b2f36"/><path d="M212 372q28-10 56 0M215 354q25-10 50 0" stroke="#4b515b" stroke-width="5" fill="none"/><ellipse cx="240" cy="338" rx="22" ry="9" fill="#0b0c0e" stroke="#5b626d" stroke-width="4"/></g>
+</svg><p class="say" id="say"></p>`;
+
+/* ===== Таємний Роджер ===== */
+$('bay').innerHTML = `<svg viewBox="0 0 480 200" role="img" aria-label="Скелет Роджер в лодке, полной подарков">
+<path d="M0 0h480v200H0z" fill="#0a1628"/><path d="M0 84q130-24 250-8t230-10v134H0z" fill="#14304c"/><g fill="#fff">${stars(30, 480, 90)}</g><circle cx="66" cy="44" r="22" fill="#f3e6bd"/><circle cx="60" cy="38" r="5" fill="#dccb98"/><circle cx="74" cy="50" r="6" fill="#dccb98"/>
+<path class="wave b" d="${wavePath(128, 8, 200)}" fill="#1a4263"/>
+<g id="boat"><g class="rock">
+${boxes([[146, 98, 34, 34, '#b3262c', '#ffd24a'], [176, 108, 28, 26, '#2c7a43', '#f4ead2'], [156, 76, 24, 22, '#2c6fa8', '#ffd24a'], [288, 106, 30, 28, '#8a5ab4', '#ffd24a']])}
+<path d="M214 140q2-46 32-46t32 46z" fill="#27406b"/><path d="M246 96v44" stroke="#182a49" stroke-width="3"/><path d="M234 100l12 12 12-12" fill="#f4ead2"/><circle cx="240" cy="122" r="2.500" fill="#e2b04c"/><circle cx="252" cy="122" r="2.500" fill="#e2b04c"/>
+<path d="M246 36q-26 0-26 26 0 12 10 18v12h32V80q10-6 10-18 0-26-26-26z" fill="#f4ead2"/><circle cx="237" cy="62" r="7" fill="#120c08"/><circle cx="256" cy="62" r="7" fill="#120c08"/><circle cx="239" cy="60" r="2" fill="#ffd24a"/><circle cx="258" cy="60" r="2" fill="#ffd24a"/><path d="M244 72l3-5 3 5z" fill="#120c08"/><path d="M234 82q12 8 24 0M241 82v7M251 82v7" stroke="#120c08" stroke-width="2.500" fill="none"/>
+<path d="M220 46q2-34 36-32 22 2 28 28l-12-6q0 6-2 10z" fill="#c42f35"/><path d="M216 50q30-16 60-2" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="286" cy="44" r="8" fill="#fff"/>
+<path d="M272 116q14 4 22 0M220 116q-14 6-24 2" stroke="#f4ead2" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M306 92l-58 84M190 96l40 80" stroke="#8a552c" stroke-width="6" stroke-linecap="round"/>
+<path d="M112 130h248l-34 40H148z" fill="#6b4020"/><path d="M112 130h248l-8 11H121z" fill="#a0672f"/><path d="M134 154h206" stroke="#43260f" stroke-width="3"/>
+</g></g>
+<path class="wave" d="${wavePath(166, 9, 200)}" fill="#0f2a43"/></svg>`;
+
+/* ===== Фінал ===== */
+function mate(x, y, k, shirt, skin, extra, arm) {
+  return `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-36 74q2-50 36-50t36 50z" fill="${shirt}"/><path d="M${arm * 28} 50l${arm * 18}-30" stroke="${shirt}" stroke-width="13" stroke-linecap="round"/><path d="M${arm * 40 - 2}-8h18v22h-18z" fill="#c98f4e" transform="translate(${arm < 0 ? -12 : 0} 0)"/><path d="M${arm * 40 - 3}-12h20v7h-20z" fill="#fff" transform="translate(${arm < 0 ? -12 : 0} 0)"/>${extra[0]}<circle r="24" fill="${skin}"/><circle cx="-8" cy="-1" r="2.800" fill="#120c08"/><circle cx="8" cy="-1" r="2.800" fill="#120c08"/><path d="M-9 8q9 10 18 0" stroke="#7a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>${extra[1]}</g>`;
+}
+const finaleArt = () => `<div class="scene" id="party"><svg viewBox="0 0 480 360" role="img" aria-label="Скряга в праздничном колпаке сидит за столом с пиратами под горящей ёлкой">
+<path d="M0 0h480v360H0z" fill="#0a1628"/><path d="M0 150q120-36 240-10t240-14v234H0z" fill="#14304c"/><g fill="#fff">${stars(40, 480, 150)}</g>
+${house(-20, 170, 90, 50, '#241c22')}${house(410, 166, 96, 52, '#241c22')}<g fill="#ffcb62"><path d="M4 192h17v22H4zM36 192h17v22H36zM4 234h17v22H4zM428 190h17v22h-17zM460 190h17v22h-17zM460 234h17v22h-17z"/></g>
+<path d="M0 262h480v98H0z" fill="#e6eef7"/><ellipse cx="240" cy="262" rx="130" ry="10" fill="#c9d6e4"/><g transform="translate(74 -10) scale(.69)">${treeArt(true)}</g>
+${mate(84, 214, 1.05, '#2c6fa8', '#eec29a', ['<path d="M-26-8q-12 46 4 60h44q16-14 4-60z" fill="#c4481e"/>', '<path d="M-25-6q4-24 25-24t25 24q-25-12-50 0z" fill="#2c7a43"/><path d="M24-8l16 6-14 6z" fill="#2c7a43"/>'], -1)}
+${mate(398, 214, 1.05, '#7d2238', '#e8b88e', ['', '<path d="M-25-4q4-26 25-26t25 26q-25-12-50 0z" fill="#241a16"/><path d="M-25-4q25-12 50 0" stroke="#e2b04c" stroke-width="3" fill="none"/><path d="M-22 4q2 40 22 42T22 4q-6 6-10 2-12-6-24 0-6 4-10-2z" fill="#f1f1ee"/><path d="M-8 13q8 8 16 0" stroke="#7a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>'], 1)}
+${mate(346, 250, .7, '#d99a2b', '#f0c8a2', ['', '<path d="M-25-4q2-28 25-28t25 28q-25-14-50 0z" fill="#c42f35"/><circle cy="-33" r="7" fill="#fff"/><g fill="#c98058"><circle cx="-13" cy="6" r="1.600"/><circle cx="13" cy="6" r="1.600"/></g>'], 1)}
+<g fill="#0a1628" opacity=".22"><ellipse cx="240" cy="206" rx="104" ry="78"/><ellipse cx="240" cy="206" rx="84" ry="66"/><ellipse cx="240" cy="206" rx="66" ry="56"/></g><svg x="140" y="142" width="200" height="162" viewBox="0 -28 220 178">${crabArt('happy')}</svg>
+<path d="M0 286h480v74H0z" fill="#8a552c"/><path d="M0 286h480v11H0z" fill="#b9793e"/><path d="M0 326h480" stroke="#5e3a1a" stroke-width="4"/>
+<g><ellipse cx="240" cy="302" rx="52" ry="10" fill="#dfe6ee"/><path d="M196 297q34-26 68 0-34 20-68 0z" fill="#e2a23c"/><path d="M260 297l24-14v26z" fill="#c9822a"/><circle cx="210" cy="294" r="2.500" fill="#120c08"/></g>
+<g fill="#ff9226"><circle cx="132" cy="298" r="9"/><circle cx="148" cy="299" r="9"/><circle cx="140" cy="287" r="9"/></g><path d="M140 279l5-5" stroke="#2c7a43" stroke-width="4" stroke-linecap="round"/>
+<g><circle cx="342" cy="262" r="22" fill="#ffd24a" opacity=".25"/><path d="M336 274h12v26h-12z" fill="#f4ead2"/><path d="M342 256q9 10 0 18-9-8 0-18z" fill="#ffb02e"/></g>
+<path d="M22 292h38l-5 14H27z" fill="#5e3a1a"/><path d="M22 292q19-18 38 0z" fill="#d9a45c"/></svg></div>
+<section><h2>Новый год спасён!</h2><p>Скряга поднял белый флаг и признался: его просто ни разу не звали на праздник. Порт подумал и подвинулся. Теперь у бывшего злодея есть свой стул, кружка и смешной колпак.</p></section>
+<section class="card">${ic('trophy', 64)}<div><b style="color:#5ab0b8">Спаситель Нового года 2027</b>, <span class="orange">трофей</span><br><span id="trophytxt"></span><button class="btn" id="trophy" data-a="trophy" style="margin-top:8px">Забрать</button></div></section>
+<section><h2>Ваш вклад:</h2><p id="stats"></p></section>`;
+
+/* ===== Дані активності ===== */
+const BOTS = [['Рыжая Мэг', 1, 'bell', 262, 150, 'Пусть каждый шторм кончается в таверне!'], ['Старый Бен', 0, 'anchor', 204, 186, 'Крепкого якоря и тихой гавани!'],
+  ['Кривой Джо', 0, 'skull', 274, 220, 'Чтоб враги видели только вашу корму!'], ['Чёрная Анна', 1, 'star', 212, 250, 'Держите курс на свою звезду!'],
+  ['Юнга Тим', 0, 'fish', 172, 290, 'Хочу в новом году поймать Дорадо!'], ['Боцман Грог', 0, 'barrel', 304, 292, 'Полных трюмов и верных друзей!'], ['Седой Билл', 0, 'ball', 238, 322, 'Семь футов под килем!']];
+const WISHES = ['Семь футов под килем и полный трюм!', 'Пусть Кракен обходит вас стороной!', 'Попутного ветра в новом году!'];
+const SRC = [['sea', 'ship', 'Море', 'Потопить охотника: 1 игрушка', 'В бой'], ['fish', 'fish', 'Рыбалка', 'Вытянуть сети Дорадо: до 3 игрушек', 'Закинуть'],
+  ['monster', 'kraken', 'Личный монстр', 'Победить в схватке: 1 игрушка', 'Сразиться'], ['crab', 'crab', 'Скряга', 'Поймать, когда выглянет на картинке: до 3 игрушек', 'Засада'],
+  ['roger', 'gift', 'Тайный Роджер', `Отправить подарок: ${CFG.gift} игрушек`, 'К Роджеру']];
+const REWARDS = [[25, '+10% к добыче в море на сутки', () => {}], [50, '<span class="gold">75000</span> ' + ic('gold', 18), () => { s.gold += 75000; }],
+  [75, '<span class="green">Сундук Ванху</span> (<span class="blue">тортуга</span>) X10', () => { s.chests += 10; }], [100, 'Двойной урон в первый день штурма', null]];
+const OUT = [['Горсть игрушек', '5 ёлочных игрушек', 'ball'], ['Бочонок рома', '+5% к добыче на 2 часа', 'barrel'], ['Мешочек леденцов', '5 новогодних леденцов', 'candy']];
+const INBOX = { 27: ['Юнга Тим', 'bag', 5, 0], 28: ['Чёрная Анна', 'candy', 5, 1], 29: ['Боцман Грог', 'bag', 5, 2], 30: ['Рыжая Мэг', 'candy', 10, 0], 31: ['Капитан Скряга', 'candy', 25, 'Это не от меня. Никому не говорите.'] };
+const PHASES = [[900, 'За борт летят бочки с золотом: <span class="gold">75000</span> каждому', 'За борт летят бочки с золотом: всем по 75000!', () => { s.gold += 75000; }],
+  [600, 'Падает мачта: каждому +1 залп', 'Мачта рухнула! Вам +1 залп.', () => { s.shots++; }],
+  [300, 'Вскрыт трюм: <span class="green">Сундук Ванху</span> (<span class="blue">тортуга</span>) X25', 'Трюм вскрыт! Сундук Ванху X25 ваш.', () => { s.chests += 25; }],
+  [0, 'Новый год спасён!', '', () => win()]];
+const QUIPS = [['А у вас там... весело, да?', 'И часто вы так собираетесь?', 'Я просто хотел гирлянду...'], ['Мачту-то за что?!', 'Она была почти новая!', 'Хватит, у меня укачало крабов!'],
+  ['Ладно, золото забирайте!', 'Осторожно, тут хрупкое!', 'Кто научил вас целиться?!'], ['Мои гирлянды! Руки прочь!', 'Ёлка? Какая ёлка?', 'Подарки не отдам!']];
+
+/* ===== Ефекти: сніг, іскри, феєрверк ===== */
+const fx = $('fx'), g2 = fx.getContext('2d');
+let W = 0, H = 0, last = 0, parts = [];
+const flakes = Array.from({ length: 32 }, () => ({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 1.5, v: .025 + Math.random() * .045, p: Math.random() * 6 }));
+function resize() { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; fx.width = W * d; fx.height = H * d; g2.setTransform(d, 0, 0, d, 0, 0); }
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  g2.clearRect(0, 0, W, H);
+  g2.fillStyle = '#fff'; g2.globalAlpha = .75;
+  for (const f of flakes) { f.y += f.v * dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } g2.beginPath(); g2.arc((f.x + Math.sin(t / 1800 + f.p) * .012) * W, f.y * H, f.r, 0, 7); g2.fill(); }
+  parts = parts.filter((p) => (p.life -= dt) > 0);
+  for (const p of parts) { p.vy += p.g * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; g2.globalAlpha = Math.min(1, p.life * 2.2); g2.fillStyle = p.c; g2.beginPath(); g2.arc(p.x, p.y, p.r, 0, 7); g2.fill(); }
+  requestAnimationFrame(frame);
+}
+function burst(x, y, n, speed, colors, grav = 260, size = 2.6) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = speed * (.3 + Math.random() * .7); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: grav, life: .5 + Math.random() * .7, c: pick(colors), r: size * (.5 + Math.random() * .7) }); }
+}
+function fireworks(id, n = 9) {
+  for (let i = 0; i < n; i++) setTimeout(() => { const e = $(id); if (!e) return; const b = e.getBoundingClientRect(); if (!b.width) return; const c = pick(BULBS); burst(b.left + b.width * (.1 + Math.random() * .8), b.top + b.height * (.08 + Math.random() * .4), 46, 210, [c, c, '#fff'], 120, 2.8); }, i * 380);
+}
+const mid = (e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+/* Предмет летить дугою з точки в точку; координати екранні */
+function fly(from, to, html, { dur = 700, delay = 0, arc = 60, end = 1 } = {}) {
+  if (calm) return Promise.resolve();
+  return new Promise((done) => {
+    const e = document.createElement('div'); e.className = 'fly'; e.innerHTML = html; e.style.opacity = 0; document.body.append(e);
+    const p = (k) => { const x = from[0] + (to[0] - from[0]) * k + scrollX, y = from[1] + (to[1] - from[1]) * k - arc * 4 * k * (1 - k) + scrollY; return { transform: `translate(${x}px,${y}px) scale(${1 + (end - 1) * k})`, opacity: 1 }; };
+    e.animate([0, .2, .4, .6, .8, 1].map(p), { duration: dur, delay, easing: 'linear' }).onfinish = () => { e.remove(); done(); };
+  });
+}
+function rise(x, y, html) {
+  const e = document.createElement('div'); e.className = 'fly num'; e.innerHTML = html; document.body.append(e);
+  e.animate([{ transform: `translate(${x + scrollX}px,${y + scrollY}px)`, opacity: 1 }, { transform: `translate(${x + scrollX}px,${y + scrollY - 46}px)`, opacity: 0 }], { duration: 1100, easing: 'ease-out' }).onfinish = () => e.remove();
+}
+
+/* ===== Перемикання розділів ===== */
+const VIEWS = ['tree', 'roger', 'storm'];
+const view = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tree';
+function route() {
+  VIEWS.forEach((v) => { $('v-' + v).hidden = v !== view(); });
+  document.querySelectorAll('nav button').forEach((b) => { if (b.dataset.v === view()) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  hideCrab(); scrollTo(0, 0); draw();
+}
+
+/* ===== Малювання стану ===== */
+const lightEls = [...document.querySelectorAll('#tree .l')], winEls = [...document.querySelectorAll('.win')];
+let toyKind = 'bell', toyWish = 0, placing = false, moving = false, giftPick = 0, wishPick = 0, busy = false, ownerShown = false, hush = 0;
+const feed = [];
+
+SRC.forEach(([k, i, t, d, b]) => $('srcs').insertAdjacentHTML('beforeend', `<div class="src">${ic(i, 34)}<p><b>${t}</b><br><span class="dim">${nb(d)}</span></p><button class="btn" data-a="src" data-v="${k}" id="src-${k}">${b}</button></div>`));
+setText('goal', CFG.goal); setText('hpmax', CFG.bossHp);
 
 function draw() {
-  const fog = s.end ? (s.end === 'win' ? 0 : 100) : Math.round(s.marked.size / NAMES.length * 100);
-  $('status').textContent = `${s.day} декабря. Души: ${s.souls} (нужно ${CFG.soulsToWin}). Туман: ${fog}%`;
-  $('fog').style.width = fog + '%';
-  const g = $('game');
-  g.textContent = '';
-
-  if (s.end) {
-    g.append(el('h2', s.end === 'win' ? 'Туман рассеялся!' : 'Порт стал призрачным...'));
-    g.append(el('div', s.end === 'win'
-      ? 'Голландец свободен от проклятия. Всем трофей «Услышавший тринадцатый удар».'
-      : s.why + ' На сутки в море выходят редкие призраки.'));
-    g.append(el('button', 'Сыграть ещё раз', { className: 'wide', onclick: start }));
-    return;
-  }
-
-  if (s.day === CFG.lastDay) {
-    g.append(el('h2', '23:50. Голландец у причала!'));
-    const form = el('form', '');
-    const label = el('label', 'Соберите заклятие из шести слов:');
-    const input = el('input', '', { id: 'spell', autocomplete: 'off' });
-    label.htmlFor = 'spell';
-    form.append(label, input, el('button', 'Произнести заклятие', { className: 'wide' }));
-    form.onsubmit = (e) => { e.preventDefault(); finish(input.value); };
-    g.append(form);
-    return;
-  }
-
-  g.append(el('h2', `Чёрная метка (ваших свечей: ${s.candles})`));
-  if (!s.marked.size) g.append(el('div', 'Этой ночью все спасены.'));
-  s.marked.forEach((name) => {
-    const row = el('div', '', { className: 'row' });
-    const mine = name === YOU, busy = s.busy.has(name);
-    row.append(el('span', mine ? '☠ Вы: +15% к добыче' : '☠ ' + name));
-    row.append(el('button', busy ? 'Свечи горят...' : mine ? 'Позвать на помощь' : 'Зажечь свечу',
-      { disabled: busy || (!mine && !s.candles), onclick: () => ritual(name) }));
-    g.append(row);
-  });
-  g.append(el('div', 'Свою метку снять нельзя, это могут только другие. Оставить её выгодно, но туман густеет.', { className: 'dim' }));
-  g.append(el('button', 'Дождаться следующей ночи',
-    { className: 'wide', disabled: s.busy.size > 0, onclick: () => { s.day++; s.day < CFG.lastDay ? night() : draw(); } }));
+  setHtml($('res'), `<span>${ic('gold')} ${s.gold}</span><span>${ic('candy')} ${s.candy}</span><span>${ic('ball')} ${s.bag}</span><span>${ic('chest')} ${s.chests} / 60</span><span>${ic('clock', 18)} ${dayName(s.day)}</span>`);
+  setHtml($('demo'), (s.day < 32 && !s.won ? '<button class="btn" data-a="next">Перейти к следующему дню</button>' : '<button class="btn" data-a="reset">Сыграть ещё раз</button>')
+    + (treeDays() ? '<button class="btn" data-a="plus">+10 игрушек</button><button class="btn" data-a="almost">Ёлка почти готова</button>' : '')
+    + (stormOpen() ? '<button class="btn" data-a="ammo">+5 залпов</button><button class="btn" data-a="weak">Корабль на волоске</button>' : '')
+    + (s.day < 32 && !s.won ? '<button class="btn" data-a="reset" style="grid-column:1/-1">Начать сначала</button>' : ''));
+  ({ tree: drawTree, roger: drawRoger, storm: drawStorm })[view()]();
 }
 
-start();
+function drawTree() {
+  const p = s.total / CFG.goal * 100;
+  setHtml($('intro'), treeDays() ? '<p><b class="lilac">Капитан Скряга украл Новый год!</b> Найдите ёлочные игрушки и нарядите ёлку всем портом. 30 декабря выйдем на штурм.</p>'
+    : s.won ? '<p><b class="lilac">Новый год спасён!</b> Загляните к столу, там сидит один бывший злодей.</p><button class="btn wide" data-a="go" data-v="storm">К столу</button>'
+    : '<p><b class="lilac">Ёлка горит, пушки заряжены!</b> Корабль Скряги стоит у самого порта.</p><button class="btn wide" data-a="go" data-v="storm">На штурм!</button>');
+  const lit = Math.floor(LIGHTS.length * p / 100), w = Math.floor(WINS.length * p / 100);
+  lightEls.forEach((e, i) => e.classList.toggle('on', i < lit));
+  winEls.forEach((e, i) => e.classList.toggle('on', i < w));
+  document.querySelector('#tree .top').classList.toggle('on', full());
+  setText('total', s.total); setText('pct', p.toFixed(1) + '%'); $('fill').style.width = p + '%';
+  setText('mine', s.mine); setText('bag', s.bag);
+  $('hang').disabled = !s.bag || busy;
+  setText('hang', s.bag ? `Повесить на ёлку ${nToys(s.bag)}` : 'Мешок пуст, найдите игрушки');
+  $('hang').hidden = !treeDays() && !s.bag;
+  $('spent').hidden = !treeDays() || s.bag > 0 || busy || s.tries.sea + s.tries.fish + s.tries.monster > 0;
+  $('srcs').hidden = !treeDays();
+  SRC.forEach(([k, , , , b]) => {
+    const e = $('src-' + k), n = k === 'roger' ? (s.sent ? 0 : 1) : s.tries[k];
+    e.disabled = !n && k !== 'roger'; setText('src-' + k, k === 'roger' ? (s.sent ? 'Отправлен' : b) : n ? `${b} (${n})` : 'Завтра');
+  });
+  const member = s.mine >= CFG.member;
+  setHtml($('rew'), REWARDS.map(([at, t, run], i) => `<div class="rw"><b>${at}%</b><span>${t}</span>${p < at ? '<span class="dim">Впереди</span>' : !run ? '<span class="green">Работает</span>' : s.claimed.includes(i) ? '<span class="green">Получено</span>' : `<button class="btn" data-a="claim" data-v="${i}"${member ? '' : ' disabled'}>Забрать</button>`}</div>`).join(''));
+  setText('member', member ? 'Вы участник, все награды порта ваши.' : `Чтобы стать участником, повесьте ещё ${nToys(CFG.member - s.mine)}.`);
+  drawOwn(member);
+  const pos = (x, y) => `left:${x / 4.8}%;top:${y / 4.4}%`;
+  setHtml($('toys'), BOTS.map(([n, , k, x, y], i) => `<button class="toy" data-a="who" data-v="${i}" style="${pos(x, y)};animation-delay:${-i * .5}s" aria-label="Игрушка: ${n}">${ic(k, 30)}</button>`).join('')
+    + (s.toy ? `<button class="toy mine" data-a="who" data-v="me" style="${pos(s.toy.x, s.toy.y)}" aria-label="Ваша игрушка">${ic(s.toy.k, 30)}</button>` : ''));
+  if (!ownerShown) setText('owner', 'Нажмите на игрушку, чтобы узнать, чья она.' + (treeDays() ? ' И поглядывайте на ящики: Скряга где-то рядом.' : ''));
+  setHtml($('feed'), feed.length ? feed.map((t) => `<div>${t}</div>`).join('') : '<div class="dim">Пока тихо, только снег идёт.</div>');
+}
+
+function drawOwn(member) {
+  const e = $('own');
+  if (!member) { setHtml(e, `<h2>Ваша именная игрушка:</h2><p class="dim">Участники вешают на ёлку свою игрушку с пожеланием. Её увидит весь порт.</p>`); return; }
+  if (s.toy && !moving) { setHtml(e, `<h2>Ваша именная игрушка:</h2><p>Висит на ёлке: «${WISHES[s.toy.w]}»</p><button class="btn wide" data-a="rehang">Перевесить</button>`); return; }
+  setHtml(e, `<h2>Ваша именная игрушка:</h2><p>Выберите игрушку и пожелание, их увидит весь порт.</p><div class="pickrow">${['bell', 'anchor', 'skull', 'fish', 'star', 'ball'].map((k, i) => `<button class="opt" data-a="kind" data-v="${k}" aria-label="${['Колокольчик', 'Якорь', 'Череп', 'Рыбка', 'Звезда', 'Шар'][i]}">${ic(k, 30)}</button>`).join('')}</div><label for="wish">Пожелание:</label><select id="wish">${WISHES.map((w, i) => `<option value="${i}">${w}</option>`).join('')}</select><button class="btn wide" id="place" data-a="place"></button>`);
+  e.querySelectorAll('[data-a=kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === toyKind));
+  $('wish').value = toyWish;
+  setText('place', placing ? 'Повесить на свободную ветку' : 'Выбрать место на ёлке');
+}
+
+function drawRoger() {
+  $('bay').classList.toggle('away', s.sent);
+  const box = INBOX[s.day], got = s.opened.includes(s.day);
+  const what = (b) => b[1] === 'bag' ? nToys(b[2]) : b[2] + ' ' + pl(b[2], CANDY), text = (b) => typeof b[3] === 'number' ? WISHES[b[3]] : b[3];
+  setHtml($('inbox'), !box ? '<h2>Роджер отдыхает</h2><p>Все подарки доставлены. Увидимся в следующем декабре!</p>'
+    : `<h2>Вам подарок!</h2><div class="card">${ic('gift', 64)}<div>${got ? `Внутри ${what(box)}.<br>«${text(box)}»` : 'Кто-то из капитанов передал вам сундук.<br><button class="btn" data-a="open" style="margin-top:8px">Открыть</button>'}</div></div>`);
+  $('outbox').hidden = !box;
+  if (box) {
+    const bonus = s.day < 30 ? `${CFG.gift} игрушек` : '1 дополнительный залп';
+    setHtml($('outbox'), s.sent ? `<h2>Роджер уже в пути!</h2><p>Кому-то сегодня повезёт. Вам за доброту: ${bonus}. Завтра можно отправить ещё один подарок.</p>`
+      : `<h2>Что положить в сундук:</h2><div class="list">${OUT.map(([t, d, i], n) => `<button class="opt" data-a="gift" data-v="${n}">${ic(i, 26)} <b>${t}</b><br><span class="dim">${d}</span></button>`).join('')}</div><h2 style="margin-top:14px">Пожелание:</h2><div class="list">${WISHES.map((t, n) => `<button class="opt" data-a="wishp" data-v="${n}">${t}</button>`).join('')}</div><button class="btn wide" data-a="send">Отправить с Роджером</button><p class="dim" style="margin-top:8px">Один подарок в день. Вам тоже достанется ${bonus}.</p>`);
+    $('outbox').querySelectorAll('.opt').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === (b.dataset.a === 'gift' ? giftPick : wishPick)));
+  }
+  $('past').hidden = !s.opened.length;
+  setHtml($('past'), `<h2>Кто вам дарил:</h2><div class="list">${s.opened.map((d) => `<div>${dayName(d)}: ${what(INBOX[d])}. ${s.day >= 31 ? `<b class="lilac">${INBOX[d][0]}</b>` : '<span class="dim">Имя откроется 31 декабря</span>'}</div>`).join('')}</div>`);
+}
+
+let quip = '';
+function drawStorm() {
+  $('battle').hidden = s.won;
+  const f = $('finale');
+  if (s.won) {
+    if (f.hidden) { setHtml(f, finaleArt()); f.hidden = false; }
+    const ok = s.fired >= CFG.trophy;
+    setText('trophytxt', s.trophy ? 'Трофей в вашей каюте.' : ok ? 'Вы стреляли до победы, трофей ваш.' : `Нужно было дать ${CFG.trophy} ${pl(CFG.trophy, SHOTS)}, у вас ${s.fired}.`);
+    $('trophy').hidden = s.trophy || !ok;
+    setText('stats', `${s.mine} ${pl(s.mine, ['игрушка', 'игрушки', 'игрушек'])} на ёлке, ${s.fired} ${pl(s.fired, SHOTS)} по кораблю, ${s.opened.length} ${pl(s.opened.length, ['подарок', 'подарка', 'подарков'])} от Роджера.`);
+    return;
+  }
+  f.hidden = true;
+  const open = stormOpen(), sea = $('sea');
+  sea.classList.toggle('open', open && s.shots > 0);
+  [900, 600, 300].forEach((n) => sea.classList.toggle('p' + n, s.hp <= n));
+  setText('hp', s.hp); $('hpfill').style.width = s.hp / CFG.bossHp * 100 + '%';
+  setText('say', open ? quip || QUIPS[Math.min(3, Math.floor((s.hp - 1) / 300))][0] : 'Не торопитесь. Подарков хватит и мне одному!');
+  setText('stormtxt', !open ? 'Штурм начнётся 30 декабря. Пока наряжаем ёлку: если она загорится целиком, в первый день каждый залп ударит вдвое сильнее.'
+    : s.shots ? `Нажмите на корабль или на кнопку. ${s.day === 30 && full() ? 'Ёлка горит, поэтому сегодня урон двойной.' : 'Залп новичка и залп адмирала бьют одинаково.'}`
+    : s.sent ? 'Порох кончился. Стреляет остальной порт, а завтра пушки снова заряжены.' : 'Порох кончился. Отправьте подарок с Роджером, и он привезёт ещё 1 залп.');
+  $('fire').disabled = !open || !s.shots;
+  setText('fire', !open ? 'Пушки ждут 30 декабря' : s.shots ? `Дать залп! Осталось ${s.shots}` : 'Залпы закончились');
+  $('stormnext').hidden = !open || s.shots > 0; setText('stormnext', s.day === 30 ? 'Следующий день' : 'Дождаться полуночи');
+  setHtml($('phases'), PHASES.map(([n, t]) => `<div><b>${n}</b> ${t}${s.hp <= n ? ' <span class="green">(готово)</span>' : ''}</div>`).join(''));
+}
+
+/* ===== Ялинка: дії ===== */
+function addServer(n) {
+  const was = s.total / CFG.goal * 100;
+  s.total = Math.min(CFG.goal, s.total + n);
+  const now = s.total / CFG.goal * 100;
+  for (const [at] of REWARDS) if (was < at && now >= at) {
+    if (at < 100) toast(`Порт нарядил ${at}% ёлки! Открыта новая награда.`, true);
+    else { toast('Ёлка горит! В первый день штурма урон будет двойным.', true); if (view() === 'tree') fireworks('port', 12); }
+  }
+  save();
+}
+
+async function hangAll() {
+  const n = s.bag; if (!n || busy) return;
+  const before = s.mine, from = mid($('hang'));
+  busy = true; s.bag = 0; s.mine += n; s.candy += n; save(); draw();
+  await Promise.all(Array.from({ length: Math.min(n, 12) }, (_, i) => {
+    const e = lightEls[rnd(0, lightEls.length - 1)], to = mid(e);
+    return fly(from, to, `<div style="margin:-13px">${ic(pick(['ball', 'bell', 'star', 'fish']), 26)}</div>`, { delay: i * 80, arc: 70 }).then(() => burst(mid(e)[0], mid(e)[1], 12, 110, BULBS, 200, 2.2));
+  }));
+  busy = false; addServer(n); draw();
+  toast(`Вы повесили ${nToys(n)}. В награду ${n} ${pl(n, CANDY)}!`);
+  if (before < CFG.member && s.mine >= CFG.member) toast('Теперь вы участник: награды и именная игрушка открыты.', true);
+}
+
+function find(kind, btn) {
+  if (kind === 'roger') { location.hash = 'roger'; return; }
+  if (kind === 'crab') { $('port').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => peek(4500), 450); return; }
+  if (!s.tries[kind]) return;
+  s.tries[kind]--;
+  let n = 1, text;
+  if (kind === 'sea') { n = Math.random() < .8 ? 1 : 0; text = n ? 'Охотник потоплен! +1 игрушка.' : 'Охотник ушёл в туман. Попробуйте ещё.'; }
+  if (kind === 'fish') { n = rnd(1, 3); text = `Сети Дорадо полны! Вы нашли ${nToys(n)}.`; }
+  if (kind === 'monster') text = pick(['Гидра повержена!', 'Барракуда повержена!', 'Морской Змей повержен!', 'Левиофан повержен!']) + ' +1 игрушка.';
+  s.bag += n; save();
+  const [x, y] = mid(btn);
+  if (n) { rise(x - 22, y - 34, `+${n} ${ic('ball', 22)}`); burst(x, y, 10, 100, BULBS); }
+  toast(text); draw();
+}
+
+/* Скнара визирає з-за ящиків */
+let crabTimer = 0, crabUp = false;
+const nextPeek = () => { clearTimeout(crabTimer); crabTimer = setTimeout(() => peek(2800), rnd(4000, 7500)); };
+function hideCrab() { crabUp = false; $('peek').classList.remove('up'); nextPeek(); }
+function peek(ms) {
+  if (view() !== 'tree' || !treeDays() || !s.tries.crab || document.hidden || placing) { nextPeek(); return; }
+  if (crabUp) return;
+  $('crab').innerHTML = crab('angry');
+  $('peek').className = 'peek ' + pick(['a', 'b', 'c']);
+  void $('peek').offsetWidth; // щоб спрацював виїзд
+  $('peek').classList.add('up'); crabUp = true;
+  clearTimeout(crabTimer); crabTimer = setTimeout(hideCrab, ms);
+}
+function catchCrab() {
+  if (!crabUp) return;
+  crabUp = false; s.tries.crab--;
+  const n = rnd(1, 3), [x, y] = mid($('crab'));
+  s.bag += n; save();
+  $('crab').innerHTML = crab('ouch');
+  rise(x - 22, y - 50, `+${n} ${ic('ball', 22)}`); burst(x, y, 22, 170, BULBS);
+  toast(`Попался! Скряга уронил ${nToys(n)}.`); draw();
+  clearTimeout(crabTimer); crabTimer = setTimeout(hideCrab, 650);
+}
+
+function placeToy(x, y) {
+  for (let i = 0; i < 30; i++) {
+    const near = BOTS.find((b) => Math.hypot(b[3] - x, b[4] - y) < 34);
+    if (near) { const d = Math.hypot(x - near[3], y - near[4]) || 1; x = near[3] + ((x - near[3]) / d || 1) * 35; y = near[4] + (y - near[4]) / d * 35; } // не закриваємо чужу іграшку
+    y = Math.max(104, Math.min(338, y));
+    const half = 16 + (y - 104) * .33;               // тримаємо іграшку в межах ялинки
+    x = Math.max(240 - half, Math.min(240 + half, x));
+  }
+  s.toy = { k: toyKind, w: toyWish, x: Math.round(x), y: Math.round(y) };
+  placing = moving = false; $('port').classList.remove('placing'); $('hint').hidden = true;
+  save(); draw();
+  const b = $('port').getBoundingClientRect(); burst(b.left + b.width * x / 480, b.top + b.height * y / 440, 26, 150, BULBS);
+  ownerShown = true; setText('owner', `Вы: «${WISHES[toyWish]}»`); toast('Ваша игрушка на ёлке. Её видит весь порт!');
+}
+
+/* ===== Штурм: дії ===== */
+function shoot(x, y, dmg, mine) {
+  const b = $('sea').getBoundingClientRect(), run = s;
+  const from = mine ? [b.left + b.width * .5, b.top + b.height * .84] : [b.left + b.width * (Math.random() < .5 ? .04 : .96), b.top + b.height * .95];
+  const to = [b.left + b.width * x, b.top + b.height * y];
+  if (mine) { burst(from[0], from[1], 24, 160, ['#ffd24a', '#f0701a', '#9a9a9a'], -40, 4); if (!calm) $('cannon').animate([{ transform: 'none' }, { transform: 'translateY(10px)' }, { transform: 'none' }], 320); }
+  fly(from, to, '<i class="shot"></i>', { dur: mine ? 620 : 850, arc: mine ? 50 : 90, end: mine ? .5 : .35 }).then(() => {
+    if (run !== s || s.won) return;
+    if (view() === 'storm') {
+      const c = $('sea').getBoundingClientRect(), hx = c.left + c.width * x, hy = c.top + c.height * y;
+      burst(hx, hy, mine ? 46 : 16, mine ? 230 : 130, ['#ffd24a', '#f0701a', '#ff5f4a', '#8a552c'], 260, mine ? 4 : 3);
+      rise(hx - 12, hy - 20, '-' + dmg);
+      if (!calm) $('shake').animate([0, -5, 5, -3, 0].map((v) => ({ transform: `translateX(${mine ? v * 1.6 : v * .5}px)` })), 260);
+      if (mine) { quip = pick(QUIPS[Math.min(3, Math.floor((s.hp - 1) / 300))]); $('cap').innerHTML = crabArt('ouch'); setTimeout(() => { $('cap').innerHTML = crabArt('angry'); }, 700); }
+    }
+    hit(dmg); draw();
+  });
+}
+function hit(n) {
+  const was = s.hp; s.hp = Math.max(0, s.hp - n);
+  for (const [at, , text, run] of PHASES) if (was > at && s.hp <= at) { run(); quip = ''; if (text && s.hp) toast(text, true); }
+  save();
+}
+const myDamage = () => s.day === 30 && full() ? 2 : 1;
+function fire(x, y) {
+  if (!stormOpen() || !s.shots) return;
+  s.shots--; s.fired++; save();
+  shoot(x, y, myDamage(), true); draw();
+}
+function win() {
+  s.won = true; waiting.length = 0; save();
+  if (view() !== 'storm') location.hash = 'storm'; else { draw(); scrollTo(0, 0); }
+  toast('Новый год спасён!'); fireworks('party', 16);
+}
+
+/* ===== Новий день ===== */
+function nextDay() {
+  if (s.day > 31 || s.won) return;
+  s.day++; s.tries = { ...CFG.tries }; s.sent = false; quip = ''; placing = false; $('port').classList.remove('placing'); $('hint').hidden = true;
+  if (s.day <= 30) {
+    const n = rnd(...CFG.night); addServer(n); feed.unshift(`За ночь порт повесил ${nToys(n)}`); feed.length = Math.min(4, feed.length);
+    toast(s.day === 30 ? 'Наступило 30 декабря. Штурм начался!' : `Наступило ${dayName(s.day)}. За ночь порт повесил ${nToys(n)}.`);
+  }
+  if (s.day >= 30) s.shots = CFG.shots;
+  if (s.day === 31) { const n = Math.min(s.hp - 40, rnd(420, 520)); if (n > 0) hit(n); toast('31 декабря, последний день штурма. Роджер назвал имена дарителей.'); }
+  if (s.day === 32) { hit(s.hp); toast('Ровно в полночь весь порт дал общий залп!'); }
+  save(); draw(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+}
+
+/* ===== Кнопки ===== */
+const ACT = {
+  go: (v) => { location.hash = v; }, src: find, hang: hangAll, catch: catchCrab,
+  who: (v) => { ownerShown = true; setText('owner', v === 'me' ? `Вы: «${WISHES[s.toy.w]}»` : `${BOTS[v][0]}: «${BOTS[v][5]}»`); },
+  claim: (v) => { if (s.claimed.includes(+v) || s.mine < CFG.member) return; s.claimed.push(+v); REWARDS[v][2](); save(); draw(); toast('Награда получена!'); },
+  kind: (v) => { toyKind = v; draw(); }, rehang: () => { moving = true; draw(); },
+  place: () => {
+    if (placing) { placeToy(248, 272); return; }
+    placing = true; hideCrab(); $('port').classList.add('placing'); $('hint').hidden = false; draw(); $('port').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  },
+  gift: (v) => { giftPick = +v; draw(); }, wishp: (v) => { wishPick = +v; draw(); },
+  send: () => { if (s.sent) return; s.sent = true; if (s.day < 30) s.bag += CFG.gift; else s.shots++; save(); draw(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); toast(s.day < 30 ? `Подарок отправлен! В мешке +${CFG.gift} игрушек.` : 'Подарок отправлен! У вас +1 залп.'); },
+  open: (v, b) => { if (s.opened.includes(s.day)) return; const g = INBOX[s.day], [x, y] = mid(b); s.opened.push(s.day); s[g[1]] += g[2]; save(); draw(); burst(x, y - 20, 30, 190, BULBS); },
+  fire: () => fire(.3 + Math.random() * .48, .3 + Math.random() * .36),
+  trophy: (v, b) => { const [x, y] = mid(b); s.trophy = true; save(); draw(); burst(x, y, 40, 220, ['#ffd24a', '#fff']); toast('Трофей получен. С Новым годом, капитан!'); },
+  next: nextDay, plus: () => { s.bag += 10; save(); draw(); toast('В мешке +10 игрушек.'); },
+  almost: () => { addServer(Math.max(0, CFG.goal - 8 - s.total)); if (!s.bag) s.bag = 10; save(); draw(); toast('Осталось 8 игрушек. Повесьте их сами!'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); },
+  ammo: () => { s.shots += 5; save(); draw(); }, weak: () => { const last = 3 * myDamage(); if (s.hp > last) hit(s.hp - last); hush = Date.now() + 15000; s.shots = Math.max(s.shots, 5); save(); draw(); if (view() !== 'storm') location.hash = 'storm'; else scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); },
+  reset: () => { s = fresh(); save(); feed.length = 0; waiting.length = 0; quip = ''; placing = moving = false; ownerShown = false; $('port').classList.remove('placing'); $('hint').hidden = true; if (view() !== 'tree') location.hash = 'tree'; else { draw(); scrollTo(0, 0); } }
+};
+document.addEventListener('click', (e) => {
+  const port = e.target.closest('#port'), sea = e.target.closest('#sea');
+  if (port && placing) { const b = port.getBoundingClientRect(); placeToy((e.clientX - b.left) / b.width * 480, (e.clientY - b.top) / b.height * 440); return; }
+  if (sea) { const b = sea.getBoundingClientRect(); fire((e.clientX - b.left) / b.width, Math.min(.72, (e.clientY - b.top) / b.height)); return; }
+  const btn = e.target.closest('[data-a]');
+  if (btn && !btn.disabled) ACT[btn.dataset.a](btn.dataset.v, btn);
+});
+document.addEventListener('change', (e) => { if (e.target.id === 'wish') toyWish = +e.target.value; });
+
+/* ===== Інші капітани (у справжній грі це дані з сервера) ===== */
+setInterval(() => {
+  if (document.hidden) return;
+  if (treeDays() && !full() && Math.random() < .42) {
+    const [n, f] = pick(BOTS), k = rnd(2, 9);
+    feed.unshift(`<b>${n}</b> ${f ? 'повесила' : 'повесил'} ${nToys(k)}`); feed.length = Math.min(4, feed.length);
+    addServer(k); if (view() === 'tree') drawTree();
+  }
+  if (stormOpen() && view() === 'storm' && Date.now() > hush) shoot(.3 + Math.random() * .5, .34 + Math.random() * .34, rnd(4, 11), false);
+}, 900);
+
+for (let i = 0; i < 3; i++) { const [n, f] = BOTS[i * 2 + 1]; feed.push(`<b>${n}</b> ${f ? 'повесила' : 'повесил'} ${nToys(rnd(2, 9))}`); }
+addEventListener('hashchange', route);
+if (!calm) { addEventListener('resize', resize); resize(); requestAnimationFrame(frame); }
+route();
+clearTimeout(crabTimer); crabTimer = setTimeout(() => peek(3600), 2200);
 </script>
 </body>
 </html>
